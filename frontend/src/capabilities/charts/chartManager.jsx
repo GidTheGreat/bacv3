@@ -93,10 +93,11 @@ function ChartSeries({chartId,chartRef, fpRef}){
 
 }
 
-function updatePnl(k1, renderdata, replayStateDeets) {
+function updatePnl(k1, pnlData, replayStateDeets) {
+  
   const runningTrades = useTradeStore.getState().runningTrades;
   const thisMarketTrades = runningTrades.filter(runningTrade => runningTrade.key == k1);
-  const currentCandle = renderdata[replayStateDeets.cursor-1];
+  const currentCandle = pnlData[replayStateDeets.cursor-1];
 
   // If there's no candle data yet, abort to prevent crashes
   if (!currentCandle) return; 
@@ -218,6 +219,11 @@ function ChartData({ chartId, fpRef, chartRef, containerRef, watermarkRef }) {
         s => s.data?.[k1]?.[tf]
     )
     const renderdata = data?.data
+
+    const data2 = useChartStore(
+        s => s.data?.[k1]?.["1min"]
+    );
+    const pnlData = data2?.data;
     const replayStateDeets = replayState[k1];
 
     
@@ -270,7 +276,7 @@ function ChartData({ chartId, fpRef, chartRef, containerRef, watermarkRef }) {
                 tf,
                 replayStateDeets.cursor
             );
-            updatePnl(k1, renderdata, replayStateDeets)
+            updatePnl(k1, pnlData, replayStateDeets)
             const replayData = renderdata.slice(0, offset);
             
             //saveToCSV(replayData, "market-data.csv");
